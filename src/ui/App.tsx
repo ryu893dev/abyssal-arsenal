@@ -1,13 +1,17 @@
 import { ArsenalMark } from './ArsenalMark'
+import { MetalFrame } from './MetalFrame'
 
 export function App() {
   return (
-    <main className="grid min-h-dvh place-content-center justify-items-center gap-6 text-center">
-      <ArsenalMark className="w-24 text-[#c8a24a]" />
-      <h1 lang="en" className="font-serif text-3xl tracking-[0.15em]">
-        ABYSSAL ARSENAL
-      </h1>
-      <p className="text-sm tracking-widest text-stone-400">開発中</p>
+    <main className="game-shell">
+      <MetalFrame className="title-screen">
+        <ArsenalMark className="crest" />
+        <div className="wordmark">
+          <h1 lang="en">ABYSSAL ARSENAL</h1>
+          <p>アビサル・アーセナル</p>
+        </div>
+        <p className="status">開発中</p>
+      </MetalFrame>
     </main>
   )
 }
