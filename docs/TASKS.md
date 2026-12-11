@@ -6,7 +6,7 @@
 - [x] T-001: Vite + TypeScript (strict) + React + Tailwind + vite-plugin-pwa プロジェクト初期化、npmスクリプト（dev/build/typecheck/test）整備
 - [x] T-002: ダークファンタジー・デザインシステム構築（CSS変数、黒曜石/燻し鉄/古金カラー、フォント設定、tabular-nums、金属ベベル＆SVG装飾枠コンポーネント、スマホ縦画面460px枠＆Safe Area対応）
 - [x] T-003: 大数値フォーマットユーティリティ（日本語単位/英語単位切替、安全演算）＆基本型定義（武器・Affix・呪い・敵・転生・セーブスキーマ）作成
-- [ ] T-004: IndexedDB + localStorage フォールバックのオートセーブ基盤（15秒周期・visibilitychange即時保存・Base64エクスポート/インポート・マイグレーション構造）実装＆単体テスト
+- [x] T-004: IndexedDB + localStorage フォールバックのオートセーブ基盤（15秒周期・visibilitychange即時保存・Base64エクスポート/インポート・マイグレーション構造）実装＆単体テスト
 
 ## Phase 1: フルオート戦闘エンジン＆Canvas 60fps 脳汁プロトタイプ
 - [ ] T-005: バケット制ダメージ計算・5段階クリティカル階層・フルオート戦闘ループ（純粋TypeScript `src/engine/combat.ts`）実装＆単体テスト

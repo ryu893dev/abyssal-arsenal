@@ -1,7 +1,7 @@
 import { ArsenalMark } from './ArsenalMark'
 import { MetalFrame } from './MetalFrame'
 
-export function App() {
+export function App({ saveError = false }: { saveError?: boolean }) {
   return (
     <main className="game-shell">
       <MetalFrame className="title-screen">
@@ -10,7 +10,11 @@ export function App() {
           <h1 lang="en">ABYSSAL ARSENAL</h1>
           <p>アビサル・アーセナル</p>
         </div>
-        <p className="status">開発中</p>
+        {saveError ? (
+          <p role="alert" className="mt-8">セーブデータを読み書きできません</p>
+        ) : (
+          <p className="status">開発中</p>
+        )}
       </MetalFrame>
     </main>
   )
