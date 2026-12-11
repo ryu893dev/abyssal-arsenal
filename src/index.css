@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+body {
+  background: #08090c;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
