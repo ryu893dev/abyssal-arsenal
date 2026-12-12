@@ -15,3 +15,10 @@ test('装飾枠は四隅にリベットを配置し、タイトルはテキス�
   expect(html).toContain('アビサル・アーセナル')
   expect(html).not.toMatch(/\p{Extended_Pictographic}/u)
 })
+
+test('戦闘Canvasと初期戦績を表示し、保存エラー時も戦闘画面を保つ', () => {
+  const html = renderToStaticMarkup(<App saveError />)
+  expect(html).toContain('<canvas aria-label="深淵の祭壇での自動戦闘"')
+  expect(html).toContain('<dt>討伐数</dt><dd>0</dd>')
+  expect(html).toContain('role="alert"')
+})
