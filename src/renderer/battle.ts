@@ -1,4 +1,4 @@
-import { startCombat, stepCombat, stepMs, type CombatState, type CombatWeapon, type Encounter } from '../engine/combat'
+import { startCombat, stepCombat, stepMs, type CombatState, type CombatWeapon, type Encounter, type Hit } from '../engine/combat'
 import { Effects, stopDuration } from './effects'
 import { knight, revenant } from './actors'
 import { glow, gradient, paintAltar, shape, type Brush } from './art'
@@ -72,8 +72,11 @@ function hud(c: Brush, state: CombatState) {
   shape(c, 'M195 330L202 345L195 360L188 345Z', '#47211d', '#c8a24a')
 }
 
-export function runBattle(canvas: HTMLCanvasElement, report: (stats: RecordStats) => void,
+export function runBattle(
+  canvas: HTMLCanvasElement,
+  report: (stats: RecordStats) => void,
   getWeapon: () => CombatWeapon,
+  onHit: (hit: Hit) => void,
 ) {
   const c = canvas.getContext('2d', { alpha: false })!
   const backdrop = document.createElement('canvas')
@@ -117,6 +120,7 @@ export function runBattle(canvas: HTMLCanvasElement, report: (stats: RecordStats
       for (const hit of result.hits) {
         lastHit = elapsed
         effects.impact(hit)
+        onHit(hit)
         if (stopDuration(hit)) remainder = 0
         stats.highest = Math.max(stats.highest, hit.damage)
         stats.total += hit.damage

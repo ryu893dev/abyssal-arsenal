@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { AudioControls } from './AudioControls'
+import { Sound } from '../audio/sound'
 import { formatLargeNumber } from '../engine/numbers'
 import { tierNames } from '../renderer/effects'
 import { WeaponMark } from './WeaponMark'
@@ -7,18 +9,20 @@ import { ArsenalMark } from './ArsenalMark'
 import { MetalFrame } from './MetalFrame'
 
 export function App({ saveError = false }: { saveError?: boolean }) {
+  const [sound] = useState(() => new Sound())
   const canvas = useRef<HTMLCanvasElement>(null)
   const [stats, setStats] = useState({ kills: 0, highest: 0, total: 0 })
   const [kind, setKind] = useState<keyof typeof weapons>('demonic')
   const [tier, setTier] = useState(-1)
   const weapon = useRef(demoWeapon(kind, tier))
   useEffect(() => { weapon.current = demoWeapon(kind, tier) }, [kind, tier])
-  useEffect(() => runBattle(canvas.current!, setStats, () => weapon.current), [])
+  useEffect(() => runBattle(canvas.current!, setStats, () => weapon.current, hit => sound.hit(hit)), [sound])
 
   return (
     <main className="game-shell">
       <section className="battle">
         <canvas ref={canvas} aria-label="深淵の祭壇での自動戦闘" />
+        <AudioControls sound={sound} />
       </section>
       <MetalFrame className="console">
         <header className="wordmark">

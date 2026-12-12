@@ -176,3 +176,50 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 button:focus-visible { outline: 2px solid var(--holy); outline-offset: 2px; }
 button:active { transform: translateY(1px); }
+
+.audio {
+  position: absolute;
+  top: 2.7%;
+  right: 2%;
+  display: flex;
+  color: #f6d592;
+  border: 1px solid #8a673e;
+  background: #0e0c11e8;
+  box-shadow: inset 0 0 8px #8a673e30, 0 2px 6px #080609;
+}
+.audio button {
+  width: 44px;
+  height: 44px;
+  font: bold 12px var(--body);
+}
+.audio button + button { border-left: 1px solid #8a673e85; }
+.audio button[aria-pressed=false] { color: #a1958b; text-decoration: line-through 2px #ef5858; }
+.audio button[aria-expanded=true] { background: #742324; }
+.audio svg { width: 22px; margin: auto; }
+.audio-hint {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  font-size: 11px;
+  text-align: center;
+  padding: 3px 0;
+  background: #10090ce0;
+}
+.levels {
+  position: absolute;
+  right: -1px;
+  top: 100%;
+  border: 1px solid #8a673e;
+  background: #100e14f7;
+  box-shadow: 0 6px 14px #080609aa;
+  padding: 6px 14px;
+}
+.levels label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 34px 132px 40px;
+  gap: 6px;
+  font-size: 12px;
+}
+.levels span { text-align: right; }
+.levels input { width: 100%; height: 44px; accent-color: var(--gold); cursor: pointer; }
