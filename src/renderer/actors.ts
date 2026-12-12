@@ -1,6 +1,7 @@
+import type { Weapon } from '../engine/types'
 import { glow, shape, type Brush } from './art'
 
-export function knight(c: Brush, swing: number, time: number) {
+export function knight(c: Brush, swing: number, time: number, kind: Weapon['kind']) {
   c.save()
   c.translate(103 + swing * 37, 298)
   const sway = Math.sin(time / 320)
@@ -22,10 +23,19 @@ export function knight(c: Brush, swing: number, time: number) {
   shape(c, 'M-20-66L-11-75L-2-70L-13-69L-6-61Z', '#91848b')
   shape(c, 'M-10-57L19-60L24-49L-3-44L-14-50Z', '#171620', '#9c804f')
   c.translate(22, -55)
-  c.rotate(-.69 + swing * 1.12)
-  shape(c, 'M-18-2H1V2H-18ZM1-6H61L85 0L61 6H1Z', '#b92b31', '#ffd084')
+  if (kind === 'twinBlades') {
+    c.rotate(-1.1 + swing * 1.55)
+    shape(c, 'M-8 0L1-4L64 0L1 4Z', '#bfcaff', '#7867b2')
+    c.rotate(.77 - swing * .9)
+    c.scale(.79, .7)
+  } else {
+    c.rotate(-.69 + swing * 1.12)
+  }
+  if (kind === 'greatsword') c.scale(1.1, 1.75)
+  const blade = { demonic: '#b92b31', sacred: '#67e8f9', twinBlades: '#afa6fc', greatsword: '#807373' }[kind]
+  shape(c, 'M-18-2H1V2H-18ZM1-6H61L85 0L61 6H1Z', blade, '#ffd084')
   shape(c, 'M1-5H60L85 0L11-1Z', '#ffdbb2')
-  shape(c, 'M0 0L58-2L74 0L58 2Z', '#ff5141')
+  shape(c, 'M0 0L58-2L74 0L58 2Z', kind === 'demonic' ? '#ff5141' : '#fff8d6')
   shape(c, 'M-5 0L6-12L18-15L7-6L4 0L7 6L18 15L6 12Z', '#e8b569', '#5d351c')
   c.restore()
 }

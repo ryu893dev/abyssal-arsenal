@@ -1,10 +1,22 @@
-import { startCombat, stepCombat, stepMs, type CombatState, type Encounter } from '../engine/combat'
+import { startCombat, stepCombat, stepMs, type CombatState, type CombatWeapon, type Encounter } from '../engine/combat'
+import { Effects, stopDuration } from './effects'
 import { knight, revenant } from './actors'
 import { glow, gradient, paintAltar, shape, type Brush } from './art'
 
-export const training: Encounter = {
+export const weapons = {
+  demonic: { name: '魔剣', baseAttack: 185, attacksPerSecond: 1.6 },
+  sacred: { name: '聖剣', baseAttack: 150, attacksPerSecond: 2 },
+  greatsword: { name: '大剣', baseAttack: 325, attacksPerSecond: 1 },
+  twinBlades: { name: '双剣', baseAttack: 94, attacksPerSecond: 3.4 },
+} as const
+
+export function demoWeapon(kind: CombatWeapon['kind'], tier: number): CombatWeapon {
+  return { kind, ...weapons[kind], criticalPct: tier < 0 ? 45 : tier * 100 }
+}
+
+const training: Encounter = {
   maxHp: 1200, enemyIntervalMs: 1250, enemiesPerStage: 5,
-  main: { kind: 'demonic', baseAttack: 185, attacksPerSecond: 1.6, criticalPct: 45 },
+  main: demoWeapon('demonic', -1),
   spawn(stage, index) {
     const isBoss = index === 4
     const maxHp = (isBoss ? 3600 : 1400) + Math.min(20, stage - 1) * 35
@@ -60,7 +72,9 @@ function hud(c: Brush, state: CombatState) {
   shape(c, 'M195 330L202 345L195 360L188 345Z', '#47211d', '#c8a24a')
 }
 
-export function runBattle(canvas: HTMLCanvasElement, report: (stats: RecordStats) => void) {
+export function runBattle(canvas: HTMLCanvasElement, report: (stats: RecordStats) => void,
+  getWeapon: () => CombatWeapon,
+) {
   const c = canvas.getContext('2d', { alpha: false })!
   const backdrop = document.createElement('canvas')
   const back = backdrop.getContext('2d')!
@@ -78,7 +92,9 @@ export function runBattle(canvas: HTMLCanvasElement, report: (stats: RecordStats
   observer.observe(canvas)
   resize()
 
-  let state = startCombat(training)
+  const encounter = { ...training }
+  const effects = new Effects()
+  let state = startCombat(encounter)
   const stats = { kills: 0, highest: 0, total: 0 }
   let elapsed = 0
   let lastHit = -1000
@@ -88,15 +104,20 @@ export function runBattle(canvas: HTMLCanvasElement, report: (stats: RecordStats
 
   function frame(now: number) {
     if (dpr !== window.devicePixelRatio) resize()
-    remainder += Math.min(100, Math.max(0, now - lastTime))
+    remainder += effects.advance(Math.min(100, Math.max(0, now - lastTime)))
+    const current = getWeapon()
+    if (encounter.main.kind !== current.kind) state.mainMs = stepMs
+    encounter.main = current
     lastTime = now
     while (remainder >= stepMs) {
       remainder -= stepMs
       elapsed += stepMs
-      const result = stepCombat(state, training, Math.random)
+      const result = stepCombat(state, encounter, Math.random)
       state = result.state
       for (const hit of result.hits) {
         lastHit = elapsed
+        effects.impact(hit)
+        if (stopDuration(hit)) remainder = 0
         stats.highest = Math.max(stats.highest, hit.damage)
         stats.total += hit.damage
         if (hit.killed) stats.kills++
@@ -108,6 +129,10 @@ export function runBattle(canvas: HTMLCanvasElement, report: (stats: RecordStats
       stage = state.stage
       paintAltar(back, stage)
     }
+    c.save()
+    c.fillStyle = '#08090c'
+    c.fillRect(0, 0, 390, 372)
+    effects.shakeScene(c, elapsed)
     c.drawImage(backdrop, 0, 0, 390, 372)
     for (let i = 0; i < 58; i++) {
       const x = (i * 157 % 390) + Math.sin(i + elapsed / 690) * 13
@@ -117,11 +142,13 @@ export function runBattle(canvas: HTMLCanvasElement, report: (stats: RecordStats
     }
     const impact = Math.max(0, 1 - (elapsed - lastHit) / 230)
     c.globalAlpha = state.hp ? 1 : state.respawnMs / 900
-    knight(c, impact ** 2, elapsed)
+    knight(c, impact ** 2, elapsed, current.kind)
     c.globalAlpha = state.enemy.hp ? 1 : state.respawnMs / 450
     revenant(c, impact, elapsed, state.enemy.isBoss)
     if (impact > 0) glow(c, 272, 222, 64, 'rgba(255,160,80,' + impact + ')')
     c.globalAlpha = 1
+    effects.draw(c)
+    c.restore()
     hud(c, state)
     frameId = requestAnimationFrame(frame)
   }
